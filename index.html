@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عوين للتمريض – موازنة التمريض وتوزيع الكوادر</title>
+<meta name="claude:search" content="عوين للتمريض: أداة لإدارة القوى العاملة التمريضية في المستشفى. يدخل المستخدم عدد الأسرّة والإشغال وعدد الممرضين لكل قسم، فتحسب الاحتياج الفعلي وتبيّن الفائض والنقص وتقترح تحويلات بين الأقسام. تشبه أدوات جدولة التمريض وحساب نسبة المريض إلى الممرض.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f4f7f7;--card:#fff;--ink:#12343b;--mute:#5d7378;--line:#d6e1e2;--short:#c2432b;--short-bg:#fbe9e5;--sur:#1f66a3;--sur-bg:#e4eff9;--ok:#2f8458;--ok-bg:#e3f3ea;--accent:#12343b;--onaccent:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b1e;--card:#142a2e;--ink:#e3eeef;--mute:#8fa8ac;--line:#27434a;--short:#ff8c75;--short-bg:#3a1e19;--sur:#7db8ec;--sur-bg:#17304a;--ok:#6cc79a;--ok-bg:#173526;--accent:#e3eeef;--onaccent:#0d1b1e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1b1e;--card:#142a2e;--ink:#e3eeef;--mute:#8fa8ac;--line:#27434a;--short:#ff8c75;--short-bg:#3a1e19;--sur:#7db8ec;--sur-bg:#17304a;--ok:#6cc79a;--ok-bg:#173526;--accent:#e3eeef;--onaccent:#0d1b1e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;line-height:1.7}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:8px 0 4px;font-weight:700}
+h2{font-size:1.15rem;margin:0 0 12px;font-weight:700}
+.lead{color:var(--mute);margin:0 0 20px;max-width:62ch}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.params{display:flex;flex-wrap:wrap;gap:14px}
+.params label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:4px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--sur);outline-offset:1px}
+.params input{width:130px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:6px 6px;text-align:right;border-bottom:1px solid var(--line);font-size:.9rem}
+th{color:var(--mute);font-weight:500;font-size:.8rem}
+td input{width:100%;min-width:64px}
+td.nm input{min-width:130px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+button.pri{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.del{color:var(--short);padding:4px 9px}
+.bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sum div{border-radius:8px;padding:10px 12px;background:var(--bg);border:1px solid var(--line)}
+.sum b{display:block;font-size:1.6rem;line-height:1.2}
+.sum span{font-size:.82rem;color:var(--mute)}
+.sum .s{background:var(--short-bg)}.sum .s b{color:var(--short)}
+.sum .u{background:var(--sur-bg)}.sum .u b{color:var(--sur)}
+.sum .k{background:var(--ok-bg)}.sum .k b{color:var(--ok)}
+.dept{display:grid;grid-template-columns:150px 1fr 150px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.track{position:relative;height:14px;background:var(--bg);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.fill{height:100%;border-radius:6px}
+.tag{font-size:.8rem;border-radius:20px;padding:1px 10px;display:inline-block;white-space:nowrap}
+.t-s{background:var(--short-bg);color:var(--short)}.t-u{background:var(--sur-bg);color:var(--sur)}.t-k{background:var(--ok-bg);color:var(--ok)}
+.meta{font-size:.8rem;color:var(--mute)}
+.move{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;flex-wrap:wrap}
+.move .n{font-weight:700;font-size:1.2rem;background:var(--accent);color:var(--onaccent);border-radius:8px;padding:0 12px}
+.move .from{color:var(--sur);font-weight:500}.move .to{color:var(--short);font-weight:500}
+.note{color:var(--mute);font-size:.85rem}
+.empty{color:var(--mute);padding:8px 0}
+@media(max-width:640px){.dept{grid-template-columns:1fr}}
+@media print{.noprint{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>عوين للتمريض <span style="font-weight:400;color:var(--mute);font-size:1.05rem">موازنة الكوادر</span></h1>
+<p class="lead">أدخل بيانات كل قسم، وسيحسب التطبيق الاحتياج الفعلي من الممرضين، ويبيّن الفائض والنقص، ويقترح نقل الكوادر بين الأقسام.</p>
+
+<section>
+<h2>معايير الحساب</h2>
+<div class="params">
+<label>عدد الورديات يوميًا<input id="shifts" type="number" min="1" max="4" value="3"></label>
+<label>بدل الإجازات والغياب (%)<input id="relief" type="number" min="0" max="60" value="20"></label>
+<label>هامش الأمان للقسم المانح (%)<input id="buf" type="number" min="0" max="30" value="5"></label>
+</div>
+<p class="note">الاحتياج = (الأسرّة المشغولة ÷ مريض لكل ممرض) × عدد الورديات × (1 + بدل الإجازات). القسم المانح يحتفظ بالاحتياج مضافًا إليه هامش الأمان.</p>
+</section>
+
+<section>
+<h2>بيانات الأقسام</h2>
+<div class="scroll"><table>
+<thead><tr><th>القسم</th><th>الأسرّة</th><th>الإشغال %</th><th>مريض لكل ممرض في الوردية</th><th>الممرضون الحاليون</th><th class="noprint"></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div class="bar noprint"><button class="pri" id="add">إضافة قسم</button><button id="reset">استعادة البيانات التجريبية</button></div>
+</section>
+
+<section>
+<h2>ملخص المستشفى</h2>
+<div class="sum" id="sum"></div>
+</section>
+
+<section>
+<h2>وضع كل قسم</h2>
+<div id="depts"></div>
+</section>
+
+<section>
+<h2>خطة إعادة التوزيع المقترحة</h2>
+<div id="plan"></div>
+</section>
+</main>
+
+<script>
+var SAMPLE=[
+{n:"الطوارئ",b:30,o:85,r:4,h:36},
+{n:"العناية المركزة",b:20,o:90,r:2,h:24},
+{n:"الباطنة",b:40,o:70,r:6,h:34},
+{n:"الجراحة",b:36,o:65,r:6,h:30},
+{n:"النساء والولادة",b:24,o:60,r:5,h:26},
+{n:"الأطفال",b:28,o:80,r:4,h:28}
+];
+var rows=JSON.parse(JSON.stringify(SAMPLE));
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var num=function(v,d){v=parseFloat(v);return isNaN(v)?(d||0):v};
+
+function drawTable(){
+  $("rows").innerHTML=rows.map(function(r,i){
+    return '<tr><td class="nm"><input data-i="'+i+'" data-k="n" value="'+esc(r.n)+'" aria-label="اسم القسم"></td>'+
+    ['b','o','r','h'].map(function(k){return '<td><input type="number" min="0" step="'+(k=="r"?"0.5":"1")+'" data-i="'+i+'" data-k="'+k+'" value="'+r[k]+'"></td>'}).join('')+
+    '<td class="noprint"><button class="del" data-del="'+i+'" aria-label="حذف القسم">حذف</button></td></tr>';
+  }).join('');
+}
+
+function calc(){
+  var sh=num($("shifts").value,3),rl=num($("relief").value,0),bf=num($("buf").value,0);
+  return rows.map(function(r){
+    var occ=r.b*r.o/100, ratio=Math.max(r.r,0.5);
+    var req=Math.ceil(occ/ratio*sh*(1+rl/100)-1e-9);
+    var keep=Math.ceil(req*(1+bf/100)-1e-9);
+    return {n:r.n||"قسم بلا اسم",ratio:ratio,occ:occ,req:req,have:r.h,
+      need:Math.max(0,req-r.h),avail:Math.max(0,r.h-keep),diff:r.h-req};
+  });
+}
+
+function plan(c){
+  var donors=c.filter(function(x){return x.avail>0}).map(function(x){return{n:x.n,a:x.avail}});
+  var recv=c.filter(function(x){return x.need>0}).map(function(x){return{n:x.n,d:x.need,ratio:x.ratio}})
+    .sort(function(a,b){return a.ratio-b.ratio||b.d-a.d});
+  var moves=[];
+  recv.forEach(function(r){
+    donors.sort(function(a,b){return b.a-a.a});
+    donors.forEach(function(d){
+      if(r.d>0&&d.a>0){var k=Math.min(r.d,d.a);moves.push({f:d.n,t:r.n,k:k});r.d-=k;d.a-=k}
+    });
+  });
+  return{moves:moves,left:recv.filter(function(r){return r.d>0}),spare:donors.filter(function(d){return d.a>0})};
+}
+
+function render(){
+  var c=calc(),p=plan(c);
+  var need=c.reduce(function(s,x){return s+x.need},0);
+  var sur=c.reduce(function(s,x){return s+x.avail},0);
+  var have=c.reduce(function(s,x){return s+x.have},0);
+  var req=c.reduce(function(s,x){return s+x.req},0);
+  var moved=p.moves.reduce(function(s,m){return s+m.k},0);
+  var hire=p.left.reduce(function(s,x){return s+x.d},0);
+  $("sum").innerHTML=
+   '<div><b>'+have+'</b><span>إجمالي الممرضين الحاليين</span></div>'+
+   '<div><b>'+req+'</b><span>إجمالي الاحتياج الفعلي</span></div>'+
+   '<div class="s"><b>'+need+'</b><span>إجمالي العجز في الأقسام</span></div>'+
+   '<div class="u"><b>'+sur+'</b><span>فائض قابل للنقل</span></div>'+
+   '<div class="k"><b>'+moved+'</b><span>ممرضون يُنقلون في الخطة</span></div>'+
+   '<div class="s"><b>'+hire+'</b><span>عجز يتطلب تعيينًا</span></div>';
+
+  $("depts").innerHTML=c.length?c.map(function(x){
+    var cls=x.need>0?"s":(x.avail>0?"u":"k");
+    var tag=x.need>0?'<span class="tag t-s">نقص '+x.need+'</span>':(x.avail>0?'<span class="tag t-u">فائض '+x.avail+'</span>':'<span class="tag t-k">متوازن</span>');
+    var pct=x.req?Math.min(100,Math.round(x.have/x.req*100)):100;
+    var col=cls=="s"?"var(--short)":(cls=="u"?"var(--sur)":"var(--ok)");
+    return '<div class="dept"><div><b>'+esc(x.n)+'</b><div class="meta">الأسرّة المشغولة: '+Math.round(x.occ)+'</div></div>'+
+      '<div><div class="track" role="img" aria-label="تغطية الاحتياج '+pct+'%"><div class="fill" style="width:'+pct+'%;background:'+col+'"></div></div>'+
+      '<div class="meta">الحالي '+x.have+' من احتياج '+x.req+' ('+Math.round(x.req?x.have/x.req*100:100)+'%)</div></div>'+
+      '<div>'+tag+'</div></div>';
+  }).join(''):'<p class="empty">أضف قسمًا واحدًا على الأقل لبدء التحليل.</p>';
+
+  var h='';
+  if(p.moves.length){
+    h+=p.moves.map(function(m){return '<div class="move"><span class="n">'+m.k+'</span><span>ممرض من <span class="from">'+esc(m.f)+'</span> إلى <span class="to">'+esc(m.t)+'</span></span></div>'}).join('');
+  }else if(!p.left.length){
+    h+='<p class="empty">لا حاجة لنقل أي كوادر: الأقسام متوازنة ضمن هامش الأمان.</p>';
+  }
+  if(p.left.length)h+='<p><b>عجز يتجاوز الفائض المتاح:</b> '+p.left.map(function(x){return esc(x.n)+' ('+x.d+')'}).join('، ')+'. يلزم تعيين أو تكليف إضافي أو الاستعانة بخدمات خارجية.</p>';
+  if(p.spare.length)h+='<p class="note">فائض متبقٍّ بعد التوزيع: '+p.spare.map(function(x){return esc(x.n)+' ('+x.a+')'}).join('، ')+'.</p>';
+  if(p.moves.length)h+='<p class="note">تُعطى الأولوية للأقسام الأعلى حرجية (أقل عدد مرضى لكل ممرض)، ثم للأكبر عجزًا. الخطة اقتراح حسابي، وتبقى الكفاءات والتخصصات والشهادات معيارًا يراجعه مدير التمريض قبل أي نقل.</p>';
+  $("plan").innerHTML=h;
+}
+
+$("rows").addEventListener("input",function(e){
+  var t=e.target,i=t.dataset.i,k=t.dataset.k;if(i==null)return;
+  rows[i][k]=k=="n"?t.value:num(t.value,0);render();
+});
+$("rows").addEventListener("click",function(e){
+  var d=e.target.dataset.del;if(d==null)return;
+  rows.splice(+d,1);drawTable();render();
+});
+$("add").onclick=function(){rows.push({n:"قسم جديد",b:20,o:70,r:6,h:15});drawTable();render();
+  var ins=$("rows").querySelectorAll("tr:last-child input");if(ins[0]){ins[0].focus();ins[0].select()}};
+$("reset").onclick=function(){rows=JSON.parse(JSON.stringify(SAMPLE));drawTable();render()};
+["shifts","relief","buf"].forEach(function(id){$(id).addEventListener("input",render)});
+drawTable();render();
+</script>
+</body>
+</html>
